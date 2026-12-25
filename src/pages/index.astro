@@ -1,0 +1,157 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CodRtoCalculator from '../components/CodRtoCalculator.astro';
+
+const faqs = [
+	{
+		question: 'How is Indian COD & RTO Net Profit calculated?',
+		answer:
+			'Realized revenue, GST payable, product COGS, and payment/COD fees apply only to delivered orders (100% minus RTO %). Forward shipping, packaging, and ad spend per purchase apply to all 100% of placed orders, while RTO reverse shipping applies to returned orders.',
+	},
+	{
+		question: 'What is Break-Even ROAS for Indian dropshipping with RTO?',
+		answer:
+			'Break-Even ROAS is the minimum checkout ROAS needed in Meta or Google Ads so your net profit after RTO, forward/reverse shipping, GST, and COGS equals zero. Because ads charge on every placed order before RTO occurs, higher RTO increases your required Break-Even ROAS.',
+	},
+	{
+		question: 'Does the calculator count product cost on RTO orders?',
+		answer:
+			'No—in standard Indian e-commerce, RTO inventory returns to your warehouse, so COGS is only deducted on delivered orders while forward shipping, reverse RTO shipping, packaging, and ad spend are treated as sunk costs.',
+	},
+	{
+		question: 'Is GST calculated on inclusive or exclusive selling price?',
+		answer:
+			'By default, the calculator assumes your selling price is GST-inclusive (standard MRP/Shopify pricing in India) using Price × GST / (100 + GST). Uncheck "Selling price includes GST" if you add GST on top at checkout.',
+	},
+	{
+		question: 'How does the Prepaid Discount vs COD Simulator work?',
+		answer:
+			'It estimates how much extra net profit you keep when a percentage of COD buyers switch to Prepaid after a small discount (for example ₹50 off). Because Prepaid orders typically have a much lower RTO rate (around 2–5%), shipping losses drop sharply.',
+	},
+	{
+		question: 'Can I save or share my COD profit calculation?',
+		answer:
+			'Yes. Your inputs auto-save locally in your browser. Click "Share Link" to copy a URL with your exact numbers, "Export CSV" to download the full P&L and RTO sensitivity report, or "Print / PDF" for a clean printable sheet.',
+	},
+];
+
+const jsonLd = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'WebApplication',
+		name: 'Indian COD & RTO Net Profit Calculator',
+		applicationCategory: 'BusinessApplication',
+		operatingSystem: 'All',
+		description:
+			'Free Indian COD & RTO Net Profit Calculator for Shopify, Meesho, and D2C sellers. Computes net profit, margin, GST, forward & reverse shipping, and break-even ROAS.',
+		offers: {
+			'@type': 'Offer',
+			price: '0',
+			priceCurrency: 'INR',
+		},
+	},
+	{
+		'@context': 'https://schema.org',
+		'@type': 'FAQPage',
+		mainEntity: faqs.map((f) => ({
+			'@type': 'Question',
+			name: f.question,
+			acceptedAnswer: {
+				'@type': 'Answer',
+				text: f.answer,
+			},
+		})),
+	},
+];
+---
+
+<Layout
+	title="Indian COD & RTO Net Profit Calculator | Break-Even ROAS & GST"
+	description="Calculate real net profit, margin %, GST, and break-even ROAS for Indian Shopify, Meesho, and D2C COD orders including forward + RTO reverse shipping."
+	canonicalPath="/"
+	jsonLd={jsonLd}
+>
+	<main>
+		<!-- Hero -->
+		<section class="mx-auto max-w-6xl px-4 pt-8 pb-2 sm:px-6 sm:pt-10">
+			<div class="max-w-3xl">
+				<h1 class="text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-50 sm:text-4xl">
+					<span data-i18n="hero_title_a">Indian COD &amp; RTO</span> <span data-i18n="hero_title_b" class="text-emerald-700 dark:text-emerald-400">Profit Calculator</span>
+				</h1>
+				<p data-i18n="hero_sub" class="mt-2.5 text-sm leading-relaxed text-stone-600 dark:text-stone-300 sm:text-base">
+					Know your real take-home profit after COD returns, courier charges, damaged stock, GST, and ads. Built for Shopify, Meesho, and D2C sellers in India.
+				</p>
+			</div>
+
+			<!-- Simple 3-step guide for first-time visitors -->
+			<div class="no-print mt-5 grid gap-2.5 border-y border-stone-200/90 py-3.5 text-xs dark:border-stone-800 sm:grid-cols-3 sm:gap-6">
+				<div class="flex items-start gap-2.5">
+					<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-stone-900 text-[11px] font-semibold text-white dark:bg-stone-100 dark:text-stone-900">1</span>
+					<div>
+						<p data-i18n="step1_title" class="font-semibold text-stone-900 dark:text-stone-100">Enter price &amp; costs</p>
+						<p data-i18n="step1_sub" class="text-stone-500 dark:text-stone-400">Or pick a preset below to start fast.</p>
+					</div>
+				</div>
+				<div class="flex items-start gap-2.5">
+					<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-stone-900 text-[11px] font-semibold text-white dark:bg-stone-100 dark:text-stone-900">2</span>
+					<div>
+						<p data-i18n="step2_title" class="font-semibold text-stone-900 dark:text-stone-100">Check your RTO limit</p>
+						<p data-i18n="step2_sub" class="text-stone-500 dark:text-stone-400">Slide RTO % and damaged stock rate.</p>
+					</div>
+				</div>
+				<div class="flex items-start gap-2.5">
+					<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-stone-900 text-[11px] font-semibold text-white dark:bg-stone-100 dark:text-stone-900">3</span>
+					<div>
+						<p data-i18n="step3_title" class="font-semibold text-stone-900 dark:text-stone-100">Compare or share</p>
+						<p data-i18n="step3_sub" class="text-stone-500 dark:text-stone-400">Save multiple products or export CSV.</p>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Interactive Calculator -->
+		<CodRtoCalculator />
+
+		<!-- Formula Section -->
+		<section id="how-it-works" class="mx-auto mt-10 max-w-6xl px-4 sm:px-6">
+			<div class="rounded-xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900/70 sm:p-7">
+				<h2 data-i18n="formula_heading" class="text-lg font-semibold text-stone-900 dark:text-stone-50">
+					How the calculation works
+				</h2>
+				<div class="mt-4 grid gap-4 md:grid-cols-3">
+					<div class="rounded-lg border border-stone-200/80 bg-[#fafaf9] p-4 dark:border-stone-800 dark:bg-stone-950/60">
+						<p class="text-xs font-semibold text-stone-900 dark:text-stone-100">Double shipping on RTO</p>
+						<p class="mt-1.5 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+							Failed COD orders bring ₹0 revenue while still costing forward shipping, reverse RTO shipping, and packaging.
+						</p>
+					</div>
+					<div class="rounded-lg border border-stone-200/80 bg-[#fafaf9] p-4 dark:border-stone-800 dark:bg-stone-950/60">
+						<p class="text-xs font-semibold text-stone-900 dark:text-stone-100">Damaged returned stock</p>
+						<p class="mt-1.5 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+							Returned parcels that arrive damaged cannot be resold, so we deduct their product cost only for that damaged share.
+						</p>
+					</div>
+					<div class="rounded-lg border border-stone-200/80 bg-[#fafaf9] p-4 dark:border-stone-800 dark:bg-stone-950/60">
+						<p class="text-xs font-semibold text-stone-900 dark:text-stone-100">Ads paid before RTO</p>
+						<p class="mt-1.5 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+							Meta and Google charge per checkout order. Your Break-Even ROAS tells you the minimum return needed after RTO.
+						</p>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- FAQ Section -->
+		<section id="faq" class="mx-auto mt-10 max-w-6xl px-4 sm:px-6">
+			<h2 data-i18n="faq_heading" class="mb-4 text-lg font-semibold text-stone-900 dark:text-stone-50">Frequently Asked Questions</h2>
+			<div class="grid gap-3 md:grid-cols-2">
+				{faqs.map((item) => (
+					<div class="rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900/70">
+						<h3 class="text-sm font-semibold text-stone-900 dark:text-stone-100">{item.question}</h3>
+						<p class="mt-1.5 text-sm leading-relaxed text-stone-600 dark:text-stone-300">{item.answer}</p>
+					</div>
+				))}
+			</div>
+		</section>
+	</main>
+</Layout>

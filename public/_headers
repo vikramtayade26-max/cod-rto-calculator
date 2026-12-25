@@ -1,0 +1,9 @@
+# Security headers for Cloudflare Pages.
+# After attaching your custom .com domain, keep *.pages.dev out of Google search
+# by adding an X-Robots-Tag: noindex rule in Cloudflare Transform Rules for your *.pages.dev host.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

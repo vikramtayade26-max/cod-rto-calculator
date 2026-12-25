@@ -1,0 +1,1689 @@
+---
+// Interactive Indian COD & RTO Profit Calculator (100% browser-side, zero dependencies)
+---
+
+<section id="calculator" class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+	<!-- Presets & Actions Bar -->
+	<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+		<div class="flex flex-wrap items-center gap-1.5">
+			<span data-i18n="presets_label" class="mr-1 text-xs font-medium text-stone-500 dark:text-stone-400">
+				Examples:
+			</span>
+			<button
+				type="button"
+				data-preset="shopify"
+				class="preset-btn rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition hover:border-stone-400 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+			>
+				Shopify ₹999
+			</button>
+			<button
+				type="button"
+				data-preset="meesho"
+				class="preset-btn rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition hover:border-stone-400 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+			>
+				Meesho ₹499
+			</button>
+			<button
+				type="button"
+				data-preset="d2c"
+				class="preset-btn rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition hover:border-stone-400 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+			>
+				D2C ₹1,499
+			</button>
+		</div>
+
+		<div class="no-print flex flex-wrap items-center gap-1.5">
+			<button
+				id="share-link-btn"
+				type="button"
+				class="rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+			>
+				Share Link
+			</button>
+			<button
+				id="export-csv-btn"
+				type="button"
+				class="rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+			>
+				Export CSV
+			</button>
+			<button
+				id="print-btn"
+				type="button"
+				class="rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+			>
+				Print
+			</button>
+			<button
+				id="copy-summary-btn"
+				type="button"
+				class="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+			>
+				Copy Summary
+			</button>
+			<button
+				id="reset-btn"
+				type="button"
+				class="rounded-md px-2.5 py-1.5 text-xs font-medium text-stone-500 transition hover:bg-stone-200/70 hover:text-stone-800 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-100"
+			>
+				Reset
+			</button>
+		</div>
+	</div>
+
+	<div class="grid gap-6 lg:grid-cols-12">
+		<!-- Inputs Column -->
+		<div class="space-y-5 rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900/70 lg:col-span-5">
+			<div class="flex items-center justify-between border-b border-stone-200/80 pb-3 dark:border-stone-800">
+				<h2 data-i18n="inputs_heading" class="text-sm font-semibold text-stone-900 dark:text-stone-50">
+					Order &amp; Cost Details
+				</h2>
+				<span data-i18n="inr_note" class="text-xs text-stone-500 dark:text-stone-400">Amounts in ₹</span>
+			</div>
+
+			<!-- Selling Price & Product Cost -->
+			<div class="grid gap-3.5 sm:grid-cols-2">
+				<label class="block">
+					<span data-i18n="lbl_selling_price" class="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">
+						Selling Price (₹)
+					</span>
+					<input
+						id="sellingPrice"
+						type="number"
+						min="1"
+						step="1"
+						value="999"
+						class="calc-input w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 dark:border-stone-700 dark:bg-stone-950 dark:text-white dark:focus:border-emerald-500"
+					/>
+				</label>
+
+				<label class="block">
+					<span data-i18n="lbl_cogs" class="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">
+						Product Cost (₹)
+					</span>
+					<input
+						id="productCost"
+						type="number"
+						min="0"
+						step="1"
+						value="300"
+						class="calc-input w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 dark:border-stone-700 dark:bg-stone-950 dark:text-white dark:focus:border-emerald-500"
+					/>
+				</label>
+			</div>
+
+			<!-- RTO & Damaged Stock -->
+			<div class="space-y-3 rounded-lg border border-stone-200 bg-[#fafaf9] p-3.5 dark:border-stone-800 dark:bg-stone-950/60">
+				<div class="flex items-center justify-between gap-2">
+					<label for="rtoRate" data-i18n="lbl_rto" class="text-xs font-semibold text-stone-800 dark:text-stone-200">
+						RTO Return Rate (%)
+					</label>
+					<div class="flex items-center gap-1">
+						<input
+							id="rtoRate"
+							type="number"
+							min="0"
+							max="90"
+							step="1"
+							value="25"
+							class="calc-input w-16 rounded-md border border-stone-300 bg-white px-2 py-1 text-right text-sm font-semibold text-stone-900 outline-none focus:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+						/>
+						<span class="text-xs font-medium text-stone-500 dark:text-stone-400">%</span>
+					</div>
+				</div>
+
+				<input
+					id="rtoSlider"
+					type="range"
+					min="0"
+					max="90"
+					step="1"
+					value="25"
+					aria-label="RTO Rate Slider"
+					class="h-1.5 w-full cursor-pointer accent-emerald-700 dark:accent-emerald-500"
+				/>
+
+				<div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+					<span id="deliveryRateBadge" class="text-stone-600 dark:text-stone-300">
+						75% delivered
+					</span>
+					<span id="maxRtoBadge" class="rounded bg-emerald-700/10 px-2 py-0.5 font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+						Max RTO: —
+					</span>
+				</div>
+				<p id="maxRtoHint" class="text-[11px] leading-snug text-stone-500 dark:text-stone-400">
+					Above the Max RTO %, your orders start losing money.
+				</p>
+
+				<!-- Damaged / Unsellable RTO -->
+				<div class="flex items-center justify-between gap-3 border-t border-stone-200/80 pt-3 dark:border-stone-800">
+					<div>
+						<label for="damagedRtoRate" data-i18n="lbl_damaged_rto" class="block text-xs font-medium text-stone-700 dark:text-stone-300">
+							Damaged on Return (%)
+						</label>
+						<p data-i18n="hint_damaged_rto" class="text-[11px] text-stone-500 dark:text-stone-400">
+							Share of RTO items too damaged to resell
+						</p>
+					</div>
+					<div class="flex shrink-0 items-center gap-1">
+						<input
+							id="damagedRtoRate"
+							type="number"
+							min="0"
+							max="100"
+							step="1"
+							value="0"
+							class="calc-input w-16 rounded-md border border-stone-300 bg-white px-2 py-1 text-right text-sm font-semibold text-stone-900 outline-none focus:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+						/>
+						<span class="text-xs font-medium text-stone-500 dark:text-stone-400">%</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Shipping & Packaging -->
+			<div class="grid gap-3 sm:grid-cols-3">
+				<label class="block">
+					<span data-i18n="lbl_fwd_ship" class="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">
+						Forward Ship (₹)
+					</span>
+					<input
+						id="forwardShipping"
+						type="number"
+						min="0"
+						step="1"
+						value="65"
+						class="calc-input w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-900 outline-none focus:border-emerald-600 dark:border-stone-700 dark:bg-stone-950 dark:text-white"
+					/>
+				</label>
+
+				<label class="block">
+					<span data-i18n="lbl_rto_ship" class="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">
+						RTO Reverse (₹)
+					</span>
+					<input
+						id="rtoShipping"
+						type="number"
+						min="0"
+						step="1"
+						value="55"
+						class="calc-input w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-900 outline-none focus:border-emerald-600 dark:border-stone-700 dark:bg-stone-950 dark:text-white"
+					/>
+				</label>
+
+				<label class="block">
+					<span data-i18n="lbl_packaging" class="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">
+						Packaging (₹)
+					</span>
+					<input
+						id="packagingCost"
+						type="number"
+						min="0"
+						step="1"
+						value="20"
+						class="calc-input w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-900 outline-none focus:border-emerald-600 dark:border-stone-700 dark:bg-stone-950 dark:text-white"
+					/>
+				</label>
+			</div>
+
+			<!-- Collapsible Quick Rate Helper (Weight, Zone & Shopify Plan) -->
+			<details class="group rounded-lg border border-stone-200 bg-[#fafaf9] dark:border-stone-800 dark:bg-stone-950/50">
+				<summary data-i18n="quick_helper_title" class="flex cursor-pointer list-none items-center justify-between px-3.5 py-2.5 text-xs font-medium text-stone-700 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white">
+					<span>Need help estimating courier or plan fees?</span>
+					<span class="text-stone-400 transition group-open:rotate-180">▾</span>
+				</summary>
+				<div class="space-y-3 border-t border-stone-200/80 px-3.5 py-3 dark:border-stone-800">
+					<div>
+						<p data-i18n="quick_ship_lbl" class="mb-1.5 text-[11px] font-medium text-stone-500 dark:text-stone-400">
+							Typical courier rate by weight &amp; zone (fills Forward &amp; RTO)
+						</p>
+						<div class="flex flex-wrap gap-1.5">
+							<button type="button" data-ship="45,35" class="ship-chip rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">500g Local (₹45)</button>
+							<button type="button" data-ship="55,45" class="ship-chip rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">500g Regional (₹55)</button>
+							<button type="button" data-ship="70,60" class="ship-chip rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">500g National (₹70)</button>
+							<button type="button" data-ship="110,90" class="ship-chip rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">1kg National (₹110)</button>
+							<button type="button" data-ship="170,140" class="ship-chip rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">2kg Heavy (₹170)</button>
+						</div>
+					</div>
+					<div>
+						<p data-i18n="plan_fee_lbl" class="mb-1.5 text-[11px] font-medium text-stone-500 dark:text-stone-400">
+							Platform / Shopify India fee (sets COD/PG Fee %)
+						</p>
+						<div class="flex flex-wrap gap-1.5">
+							<button type="button" data-fee="0" class="fee-chip rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">Meesho / 0%</button>
+							<button type="button" data-fee="2" class="fee-chip rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">Shopify Basic / 2%</button>
+							<button type="button" data-fee="1" class="fee-chip rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">Shopify Grow / 1%</button>
+							<button type="button" data-fee="0.5" class="fee-chip rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">Advanced / 0.5%</button>
+						</div>
+					</div>
+				</div>
+			</details>
+
+			<!-- GST & Mode -->
+			<div class="rounded-lg border border-stone-200 bg-[#fafaf9] p-3.5 dark:border-stone-800 dark:bg-stone-950/60">
+				<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+					<span data-i18n="lbl_gst" class="text-xs font-medium text-stone-700 dark:text-stone-300">GST Rate (%)</span>
+					<label class="inline-flex cursor-pointer items-center gap-1.5 text-xs text-stone-600 dark:text-stone-300">
+						<input id="gstInclusive" type="checkbox" checked class="h-3.5 w-3.5 rounded accent-emerald-700" />
+						<span data-i18n="lbl_gst_inc">Price includes GST</span>
+					</label>
+				</div>
+				<div class="flex flex-wrap items-center gap-1.5">
+					<button type="button" data-gst="0" class="gst-chip rounded border border-stone-300 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 transition hover:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">0%</button>
+					<button type="button" data-gst="5" class="gst-chip rounded border border-stone-300 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 transition hover:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">5%</button>
+					<button type="button" data-gst="12" class="gst-chip rounded border border-stone-300 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 transition hover:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">12%</button>
+					<button type="button" data-gst="18" class="gst-chip rounded border border-stone-300 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 transition hover:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">18%</button>
+					<input
+						id="gstRate"
+						type="number"
+						min="0"
+						max="40"
+						step="0.5"
+						value="18"
+						aria-label="Custom GST Percentage"
+						class="calc-input ml-auto w-20 rounded-md border border-stone-300 bg-white px-2.5 py-1 text-right text-sm font-semibold text-stone-900 outline-none focus:border-emerald-600 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+					/>
+				</div>
+			</div>
+
+			<!-- Ad Spend, COD Fee, Order Volume -->
+			<div class="grid gap-3 sm:grid-cols-3">
+				<label class="block">
+					<span data-i18n="lbl_ad_cost" class="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">
+						Ad Cost / Order (₹)
+					</span>
+					<input
+						id="adCost"
+						type="number"
+						min="0"
+						step="1"
+						value="200"
+						class="calc-input w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-900 outline-none focus:border-emerald-600 dark:border-stone-700 dark:bg-stone-950 dark:text-white"
+					/>
+				</label>
+
+				<label class="block">
+					<span data-i18n="lbl_cod_fee" class="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">
+						COD / PG Fee (%)
+					</span>
+					<input
+						id="codFeeRate"
+						type="number"
+						min="0"
+						max="20"
+						step="0.1"
+						value="2"
+						class="calc-input w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-900 outline-none focus:border-emerald-600 dark:border-stone-700 dark:bg-stone-950 dark:text-white"
+					/>
+				</label>
+
+				<label class="block">
+					<span data-i18n="lbl_orders" class="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">
+						Total Orders
+					</span>
+					<input
+						id="orderCount"
+						type="number"
+						min="1"
+						step="1"
+						value="100"
+						class="calc-input w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-900 outline-none focus:border-emerald-600 dark:border-stone-700 dark:bg-stone-950 dark:text-white"
+					/>
+				</label>
+			</div>
+		</div>
+
+		<!-- Results Column -->
+		<div class="space-y-5 lg:col-span-7">
+			<!-- Top KPI Cards -->
+			<div class="grid gap-3.5 sm:grid-cols-2">
+				<div id="profitCard" class="rounded-xl border border-emerald-700/25 bg-emerald-700/[0.06] p-5 transition-colors dark:border-emerald-500/30 dark:bg-emerald-500/10">
+					<div class="flex items-center justify-between gap-2">
+						<p data-i18n="kpi_profit_placed" class="text-xs font-medium text-stone-600 dark:text-stone-300">
+							Net Profit / Order Placed
+						</p>
+						<span id="statusBadge" class="rounded bg-emerald-700 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white">
+							PROFIT
+						</span>
+					</div>
+					<p id="netProfitPerOrder" class="mt-2 text-3xl font-bold tracking-tight tabular-nums text-emerald-800 dark:text-emerald-300">
+						₹0
+					</p>
+					<p id="netProfitDelivered" class="mt-1 text-xs text-stone-600 dark:text-stone-300">
+						₹0 per delivered order
+					</p>
+				</div>
+
+				<div class="rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900/70">
+					<div class="flex items-center justify-between gap-2">
+						<p data-i18n="kpi_roas" class="text-xs font-medium text-stone-500 dark:text-stone-400">
+							Break-Even ROAS
+						</p>
+						<span id="roasStatusBadge" class="rounded bg-stone-200 px-2 py-0.5 text-[10px] font-semibold text-stone-700 dark:bg-stone-800 dark:text-stone-200">
+							—
+						</span>
+					</div>
+					<p id="breakEvenRoas" class="mt-2 text-3xl font-bold tracking-tight tabular-nums text-stone-900 dark:text-stone-50">
+						0.00x
+					</p>
+					<p id="breakEvenCpa" class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+						Break-Even CPA: ₹0
+					</p>
+				</div>
+
+				<div class="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900/70">
+					<p data-i18n="kpi_margin" class="text-xs font-medium text-stone-500 dark:text-stone-400">
+						Net Profit Margin
+					</p>
+					<p id="netMarginPct" class="mt-1 text-2xl font-bold tracking-tight tabular-nums text-stone-900 dark:text-stone-50">
+						0.0%
+					</p>
+					<p id="maxRtoKpi" class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+						Max safe RTO: —
+					</p>
+				</div>
+
+				<div class="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900/70">
+					<p class="text-xs font-medium text-stone-500 dark:text-stone-400">
+						<span data-i18n="kpi_batch">Batch Profit</span> (<span id="batchOrdersLabel">100</span>)
+					</p>
+					<p id="batchNetProfit" class="mt-1 text-2xl font-bold tracking-tight tabular-nums text-emerald-700 dark:text-emerald-400">
+						₹0
+					</p>
+					<p id="batchSplitLabel" class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+						75 Delivered · 25 RTO
+					</p>
+				</div>
+			</div>
+
+			<!-- Batch P&L Breakdown -->
+			<div class="rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900/70">
+				<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+					<h3 data-i18n="pnl_heading" class="text-sm font-semibold text-stone-900 dark:text-stone-50">
+						Profit &amp; Loss Breakdown
+					</h3>
+					<span id="effectiveAdLabel" class="text-xs font-medium text-stone-500 dark:text-stone-400">
+						Effective Ad Cost / Delivered: ₹0
+					</span>
+				</div>
+
+				<!-- Normalized Stacked Allocation Bar -->
+				<div class="mb-5">
+					<div class="mb-1.5 flex flex-wrap justify-between gap-2 text-xs text-stone-500 dark:text-stone-400">
+						<span id="allocationCaption">Revenue Allocation</span>
+						<span id="realizedRevenueTotal" class="tabular-nums font-medium text-stone-700 dark:text-stone-200">₹0</span>
+					</div>
+					<div class="flex h-2.5 w-full overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
+						<div id="barCogs" class="bg-stone-500 transition-all" title="COGS"></div>
+						<div id="barShipping" class="bg-amber-600 transition-all" title="Shipping & Packaging"></div>
+						<div id="barGstFee" class="bg-stone-400 transition-all" title="GST & Fees"></div>
+						<div id="barAds" class="bg-rose-500 transition-all" title="Ad Spend"></div>
+						<div id="barProfit" class="bg-emerald-600 transition-all" title="Net Profit"></div>
+					</div>
+					<div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-stone-500 dark:text-stone-400">
+						<span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-stone-500"></span>COGS + Damage</span>
+						<span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-600"></span>Shipping &amp; Pack</span>
+						<span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-stone-400"></span>GST &amp; Fees</span>
+						<span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-500"></span>Ads</span>
+						<span id="legendProfitLoss" class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-600"></span>Profit</span>
+					</div>
+				</div>
+
+				<div class="divide-y divide-stone-100 text-sm dark:divide-stone-800">
+					<div class="flex justify-between py-2">
+						<span data-i18n="row_rev" class="text-stone-600 dark:text-stone-300">Delivered Order Revenue</span>
+						<span id="rowRevenue" class="font-semibold tabular-nums text-stone-900 dark:text-white">₹0</span>
+					</div>
+					<div class="flex justify-between py-2">
+						<span data-i18n="row_gst" class="text-stone-600 dark:text-stone-300">GST Payable (delivered)</span>
+						<span id="rowGst" class="tabular-nums text-stone-700 dark:text-stone-300">-₹0</span>
+					</div>
+					<div class="flex justify-between py-2">
+						<span data-i18n="row_cogs" class="text-stone-600 dark:text-stone-300">Product Cost (delivered)</span>
+						<span id="rowCogs" class="tabular-nums text-stone-700 dark:text-stone-300">-₹0</span>
+					</div>
+					<div id="rowDamagedWrap" class="flex justify-between py-2">
+						<span data-i18n="row_damaged" class="text-stone-600 dark:text-stone-300">Damaged Return Loss (RTO)</span>
+						<span id="rowDamaged" class="tabular-nums text-stone-700 dark:text-stone-300">-₹0</span>
+					</div>
+					<div class="flex justify-between py-2">
+						<span data-i18n="row_fwd" class="text-stone-600 dark:text-stone-300">Forward Shipping (all orders)</span>
+						<span id="rowForwardShip" class="tabular-nums text-stone-700 dark:text-stone-300">-₹0</span>
+					</div>
+					<div class="flex justify-between py-2">
+						<span data-i18n="row_rto_ship" class="text-stone-600 dark:text-stone-300">RTO Reverse Shipping</span>
+						<span id="rowRtoShip" class="tabular-nums text-stone-700 dark:text-stone-300">-₹0</span>
+					</div>
+					<div class="flex justify-between py-2">
+						<span data-i18n="row_pkg" class="text-stone-600 dark:text-stone-300">Packaging (all orders)</span>
+						<span id="rowPackaging" class="tabular-nums text-stone-700 dark:text-stone-300">-₹0</span>
+					</div>
+					<div class="flex justify-between py-2">
+						<span data-i18n="row_fee" class="text-stone-600 dark:text-stone-300">COD / Payment Fee (delivered)</span>
+						<span id="rowCodFee" class="tabular-nums text-stone-700 dark:text-stone-300">-₹0</span>
+					</div>
+					<div class="flex justify-between py-2">
+						<span data-i18n="row_ads" class="text-stone-600 dark:text-stone-300">Ad Spend (all orders placed)</span>
+						<span id="rowAdSpend" class="tabular-nums text-stone-700 dark:text-stone-300">-₹0</span>
+					</div>
+					<div class="flex justify-between pt-3 text-base font-bold">
+						<span data-i18n="row_net" class="text-stone-900 dark:text-white">Net Profit / Loss</span>
+						<span id="rowNetProfit" class="tabular-nums text-emerald-700 dark:text-emerald-400">₹0</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- RTO Sensitivity Table -->
+			<div class="rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900/70">
+				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+					<h3 data-i18n="rto_sim_heading" class="text-sm font-semibold text-stone-900 dark:text-stone-50">
+						What if your RTO rate changes?
+					</h3>
+					<span data-i18n="rto_sim_sub" class="text-xs text-stone-500 dark:text-stone-400">Side-by-side profit check</span>
+				</div>
+				<div class="overflow-x-auto">
+					<table class="w-full text-left text-xs sm:text-sm">
+						<thead>
+							<tr class="border-b border-stone-200 text-stone-500 dark:border-stone-800 dark:text-stone-400">
+								<th class="py-2 pr-3 font-medium">RTO %</th>
+								<th class="py-2 pr-3 font-medium">Profit / Order</th>
+								<th class="py-2 pr-3 font-medium">Batch Profit</th>
+								<th class="py-2 font-medium">Break-Even ROAS</th>
+							</tr>
+						</thead>
+						<tbody id="rtoSensitivityBody" class="divide-y divide-stone-100 tabular-nums dark:divide-stone-800"></tbody>
+					</table>
+				</div>
+			</div>
+
+			<!-- Prepaid vs COD Shift Simulator -->
+			<div class="rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900/70">
+				<div class="mb-3 flex flex-wrap items-start justify-between gap-2">
+					<div>
+						<h3 data-i18n="pp_heading" class="text-sm font-semibold text-stone-900 dark:text-stone-50">
+							Prepaid Discount vs COD
+						</h3>
+						<p data-i18n="pp_sub" class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+							See if offering a small prepaid discount saves more than it costs.
+						</p>
+					</div>
+					<span id="prepaidVerdictBadge" class="rounded bg-emerald-700/10 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+						+₹0
+					</span>
+				</div>
+
+				<div class="grid gap-3 sm:grid-cols-3">
+					<label class="block">
+						<span data-i18n="pp_share_lbl" class="mb-1 block text-[11px] font-medium text-stone-600 dark:text-stone-300">
+							Shifted to Prepaid (%)
+						</span>
+						<input
+							id="prepaidShare"
+							type="number"
+							min="0"
+							max="100"
+							step="5"
+							value="30"
+							class="calc-input w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-semibold text-stone-900 outline-none focus:border-emerald-600 dark:border-stone-700 dark:bg-stone-950 dark:text-white"
+						/>
+					</label>
+					<label class="block">
+						<span data-i18n="pp_disc_lbl" class="mb-1 block text-[11px] font-medium text-stone-600 dark:text-stone-300">
+							Prepaid Discount (₹)
+						</span>
+						<input
+							id="prepaidDiscount"
+							type="number"
+							min="0"
+							step="5"
+							value="50"
+							class="calc-input w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-semibold text-stone-900 outline-none focus:border-emerald-600 dark:border-stone-700 dark:bg-stone-950 dark:text-white"
+						/>
+					</label>
+					<label class="block">
+						<span data-i18n="pp_rto_lbl" class="mb-1 block text-[11px] font-medium text-stone-600 dark:text-stone-300">
+							Prepaid RTO (%)
+						</span>
+						<input
+							id="prepaidRto"
+							type="number"
+							min="0"
+							max="50"
+							step="1"
+							value="3"
+							class="calc-input w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-semibold text-stone-900 outline-none focus:border-emerald-600 dark:border-stone-700 dark:bg-stone-950 dark:text-white"
+						/>
+					</label>
+				</div>
+
+				<div class="mt-4 grid gap-3 sm:grid-cols-3">
+					<div class="rounded-lg border border-stone-200/80 bg-[#fafaf9] p-3 dark:border-stone-800 dark:bg-stone-950/60">
+						<p class="text-[11px] text-stone-500 dark:text-stone-400">Blended Profit</p>
+						<p id="prepaidBlendedProfit" class="mt-0.5 text-lg font-bold tabular-nums text-stone-900 dark:text-white">₹0</p>
+					</div>
+					<div class="rounded-lg border border-stone-200/80 bg-[#fafaf9] p-3 dark:border-stone-800 dark:bg-stone-950/60">
+						<p class="text-[11px] text-stone-500 dark:text-stone-400">Difference vs 100% COD</p>
+						<p id="prepaidExtraProfit" class="mt-0.5 text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-400">+₹0</p>
+					</div>
+					<div class="rounded-lg border border-stone-200/80 bg-[#fafaf9] p-3 dark:border-stone-800 dark:bg-stone-950/60">
+						<p data-i18n="pp_rto_saved" class="text-[11px] text-stone-500 dark:text-stone-400">RTO Orders Saved</p>
+						<p id="prepaidRtoSaved" class="mt-0.5 text-lg font-bold tabular-nums text-stone-900 dark:text-white">0</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Multi-Product / SKU Comparison Tool -->
+	<div id="compare" class="mt-6 rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900/70">
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+			<div>
+				<h3 data-i18n="cmp_heading" class="text-sm font-semibold text-stone-900 dark:text-stone-50">
+					Compare Multiple Products
+				</h3>
+				<p data-i18n="cmp_sub" class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+					Save your current numbers to compare products side-by-side. Saved privately on this device.
+				</p>
+			</div>
+			<div class="no-print flex flex-wrap items-center gap-2">
+				<input
+					id="skuNameInput"
+					type="text"
+					maxlength="40"
+					placeholder="Product name (e.g. Phone Stand)"
+					class="w-56 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-900 outline-none focus:border-emerald-600 dark:border-stone-700 dark:bg-stone-950 dark:text-white"
+				/>
+				<button
+					id="save-sku-btn"
+					type="button"
+					data-i18n="cmp_save_btn"
+					class="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+				>
+					Save Product
+				</button>
+				<button
+					id="export-compare-csv-btn"
+					type="button"
+					class="rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+				>
+					CSV
+				</button>
+				<button
+					id="clear-skus-btn"
+					type="button"
+					data-i18n="cmp_clear_btn"
+					class="rounded-md px-2.5 py-1.5 text-xs font-medium text-stone-500 transition hover:bg-stone-100 hover:text-stone-800 dark:text-stone-400 dark:hover:bg-stone-800"
+				>
+					Clear
+				</button>
+			</div>
+		</div>
+
+		<div class="overflow-x-auto">
+			<table class="w-full text-left text-xs sm:text-sm">
+				<thead>
+					<tr class="border-b border-stone-200 text-stone-500 dark:border-stone-800 dark:text-stone-400">
+						<th data-i18n="cmp_col_name" class="py-2 pr-3 font-medium">Product</th>
+						<th class="py-2 pr-3 font-medium">Price</th>
+						<th class="py-2 pr-3 font-medium">RTO %</th>
+						<th class="py-2 pr-3 font-medium">Damage %</th>
+						<th class="py-2 pr-3 font-medium">Profit / Order</th>
+						<th class="py-2 pr-3 font-medium">Batch Profit</th>
+						<th class="py-2 pr-3 font-medium">Max RTO</th>
+						<th class="py-2 pr-3 font-medium">BE ROAS</th>
+						<th class="no-print py-2 text-right font-medium">Action</th>
+					</tr>
+				</thead>
+				<tbody id="compareSkusBody" class="divide-y divide-stone-100 tabular-nums dark:divide-stone-800"></tbody>
+			</table>
+		</div>
+		<p id="compareEmptyHint" data-i18n="cmp_empty" class="mt-3 text-center text-xs text-stone-500 dark:text-stone-400">
+			No products saved yet. Type a name above and click Save Product.
+		</p>
+	</div>
+</section>
+
+<script is:inline>
+	(() => {
+		const STORAGE_KEY = 'cod_rto_calc_state_v2';
+		const SKU_STORAGE_KEY = 'cod_rto_saved_skus_v1';
+		const paramMap = {
+			sellingPrice: 'sp',
+			productCost: 'cogs',
+			rtoRate: 'rto',
+			damagedRtoRate: 'dmg',
+			forwardShipping: 'fs',
+			rtoShipping: 'rs',
+			packagingCost: 'pkg',
+			gstRate: 'gst',
+			adCost: 'ad',
+			codFeeRate: 'fee',
+			orderCount: 'qty',
+			prepaidShare: 'pp',
+			prepaidDiscount: 'ppd',
+			prepaidRto: 'ppr',
+		};
+
+		const ids = Object.keys(paramMap);
+		const els = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
+		const rtoSlider = document.getElementById('rtoSlider');
+		const gstInclusiveEl = document.getElementById('gstInclusive');
+
+		const presets = {
+			shopify: {
+				sellingPrice: 999,
+				productCost: 300,
+				rtoRate: 30,
+				damagedRtoRate: 5,
+				forwardShipping: 65,
+				rtoShipping: 55,
+				packagingCost: 20,
+				gstRate: 18,
+				gstInclusive: true,
+				adCost: 200,
+				codFeeRate: 2,
+				orderCount: 100,
+				prepaidShare: 30,
+				prepaidDiscount: 50,
+				prepaidRto: 3,
+			},
+			meesho: {
+				sellingPrice: 499,
+				productCost: 160,
+				rtoRate: 25,
+				damagedRtoRate: 4,
+				forwardShipping: 55,
+				rtoShipping: 45,
+				packagingCost: 15,
+				gstRate: 12,
+				gstInclusive: true,
+				adCost: 80,
+				codFeeRate: 0,
+				orderCount: 100,
+				prepaidShare: 25,
+				prepaidDiscount: 30,
+				prepaidRto: 3,
+			},
+			d2c: {
+				sellingPrice: 1499,
+				productCost: 420,
+				rtoRate: 12,
+				damagedRtoRate: 2,
+				forwardShipping: 70,
+				rtoShipping: 60,
+				packagingCost: 35,
+				gstRate: 18,
+				gstInclusive: true,
+				adCost: 320,
+				codFeeRate: 1.5,
+				orderCount: 100,
+				prepaidShare: 50,
+				prepaidDiscount: 75,
+				prepaidRto: 2,
+			},
+		};
+
+		const inr = (val) => {
+			const sign = val < 0 ? '-' : '';
+			return `${sign}₹${Math.abs(Math.round(val)).toLocaleString('en-IN')}`;
+		};
+
+		const num = (el, fallback = 0) => {
+			const v = parseFloat(el?.value ?? '');
+			return Number.isFinite(v) && v >= 0 ? v : fallback;
+		};
+
+		const getState = () => {
+			const state = { gstInclusive: Boolean(gstInclusiveEl?.checked) };
+			ids.forEach((id) => {
+				state[id] = num(els[id], 0);
+			});
+			return state;
+		};
+
+		const applyState = (state) => {
+			if (!state || typeof state !== 'object') return;
+			if (typeof state.gstInclusive === 'boolean' && gstInclusiveEl) {
+				gstInclusiveEl.checked = state.gstInclusive;
+			}
+			ids.forEach((id) => {
+				if (state[id] !== undefined && Number.isFinite(Number(state[id])) && els[id]) {
+					els[id].value = String(state[id]);
+				}
+			});
+		};
+
+		const saveState = (state) => {
+			try {
+				localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+			} catch {}
+		};
+
+		const loadInitialState = () => {
+			const params = new URLSearchParams(window.location.search);
+			if (params.size > 0) {
+				const fromUrl = {};
+				ids.forEach((id) => {
+					const raw = params.get(paramMap[id]);
+					if (raw !== null && Number.isFinite(parseFloat(raw))) {
+						fromUrl[id] = Math.max(0, parseFloat(raw));
+					}
+				});
+				if (params.has('inc')) {
+					fromUrl.gstInclusive = params.get('inc') !== '0';
+				}
+				if (Object.keys(fromUrl).length > 0) {
+					applyState(fromUrl);
+					return;
+				}
+			}
+			try {
+				const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cod_rto_calc_state_v1');
+				if (raw) {
+					applyState(JSON.parse(raw));
+				}
+			} catch {}
+		};
+
+		const computeUnit = ({
+			sellingPrice,
+			productCost,
+			rtoRate,
+			damagedRtoRate = 0,
+			forwardShipping,
+			rtoShipping,
+			packagingCost,
+			gstRate,
+			gstInclusive,
+			adCost,
+			codFeeRate,
+			orderCount,
+		}) => {
+			const r = Math.min(90, Math.max(0, rtoRate)) / 100;
+			const dmg = Math.min(100, Math.max(0, damagedRtoRate)) / 100;
+			const d = 1 - r;
+			const deliveredOrders = orderCount * d;
+			const rtoOrders = orderCount * r;
+
+			const gstPerDelivered = gstInclusive
+				? sellingPrice * (gstRate / (100 + gstRate))
+				: sellingPrice * (gstRate / 100);
+			const effectivePriceCollected = gstInclusive ? sellingPrice : sellingPrice + gstPerDelivered;
+			const codFeePerDelivered = effectivePriceCollected * (codFeeRate / 100);
+
+			const totalRevenue = deliveredOrders * effectivePriceCollected;
+			const totalGst = deliveredOrders * gstPerDelivered;
+			const totalCogs = deliveredOrders * productCost;
+			const totalDamagedLoss = rtoOrders * dmg * productCost;
+			const totalForwardShip = orderCount * forwardShipping;
+			const totalRtoShip = rtoOrders * rtoShipping;
+			const totalPackaging = orderCount * packagingCost;
+			const totalCodFee = deliveredOrders * codFeePerDelivered;
+			const totalAdSpend = orderCount * adCost;
+
+			const totalCosts =
+				totalGst +
+				totalCogs +
+				totalDamagedLoss +
+				totalForwardShip +
+				totalRtoShip +
+				totalPackaging +
+				totalCodFee +
+				totalAdSpend;
+
+			const netProfit = totalRevenue - totalCosts;
+			const profitPerPlaced = netProfit / Math.max(1, orderCount);
+			const profitPerDelivered = deliveredOrders > 0 ? netProfit / deliveredOrders : 0;
+			const marginPct = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;
+
+			// Contribution per delivered order before ads & fixed per-order dispatch costs
+			const cDelivered =
+				effectivePriceCollected - gstPerDelivered - productCost - codFeePerDelivered;
+			// Extra loss per RTO order beyond forward ship, packaging, and ad spend
+			const lossPerRtoExtra = rtoShipping + dmg * productCost;
+			const fixedPerPlaced = forwardShipping + packagingCost;
+
+			const cmPerPlacedBeforeAds = d * cDelivered - r * lossPerRtoExtra - fixedPerPlaced;
+			const breakEvenCpa = cmPerPlacedBeforeAds;
+			const breakEvenRoas = cmPerPlacedBeforeAds > 0 ? effectivePriceCollected / cmPerPlacedBeforeAds : null;
+			const actualRoas = adCost > 0 ? effectivePriceCollected / adCost : null;
+			const effectiveAdPerDelivered = deliveredOrders > 0 ? totalAdSpend / deliveredOrders : 0;
+
+			// Break-Even Max RTO %: P(r) = (cDelivered - fixedPerPlaced - adCost) - r*(cDelivered + lossPerRtoExtra) = 0
+			const numerator = cDelivered - fixedPerPlaced - adCost;
+			const denominator = cDelivered + lossPerRtoExtra;
+			let maxRtoPct = 0;
+			if (numerator <= 0) {
+				maxRtoPct = 0;
+			} else if (denominator <= 0) {
+				maxRtoPct = 100;
+			} else {
+				maxRtoPct = Math.min(100, Math.max(0, (numerator / denominator) * 100));
+			}
+
+			return {
+				sellingPrice,
+				effectivePriceCollected,
+				rtoRate: r * 100,
+				damagedRtoRate: dmg * 100,
+				d,
+				orderCount,
+				deliveredOrders,
+				rtoOrders,
+				totalRevenue,
+				totalCosts,
+				totalGst,
+				totalCogs,
+				totalDamagedLoss,
+				totalForwardShip,
+				totalRtoShip,
+				totalPackaging,
+				totalCodFee,
+				totalAdSpend,
+				netProfit,
+				profitPerPlaced,
+				profitPerDelivered,
+				marginPct,
+				breakEvenCpa,
+				breakEvenRoas,
+				actualRoas,
+				effectiveAdPerDelivered,
+				maxRtoPct,
+			};
+		};
+
+		const compute = (overrideRto = null) => {
+			const s = getState();
+			return computeUnit({
+				sellingPrice: Math.max(0, s.sellingPrice),
+				productCost: Math.max(0, s.productCost),
+				rtoRate: Math.min(90, Math.max(0, overrideRto !== null ? overrideRto : s.rtoRate)),
+				damagedRtoRate: Math.min(100, Math.max(0, s.damagedRtoRate)),
+				forwardShipping: Math.max(0, s.forwardShipping),
+				rtoShipping: Math.max(0, s.rtoShipping),
+				packagingCost: Math.max(0, s.packagingCost),
+				gstRate: Math.max(0, s.gstRate),
+				gstInclusive: s.gstInclusive,
+				adCost: Math.max(0, s.adCost),
+				codFeeRate: Math.max(0, s.codFeeRate),
+				orderCount: Math.max(1, Math.round(s.orderCount || 100)),
+			});
+		};
+
+		let currentLang = 'en';
+		try {
+			currentLang = localStorage.getItem('cod_calc_lang') === 'hi' ? 'hi' : 'en';
+		} catch {}
+
+		let latestSummary = '';
+		let latestRes = null;
+		let latestSensitivity = [];
+		let latestPrepaid = null;
+
+		const render = () => {
+			const state = getState();
+			saveState(state);
+			const res = compute();
+			latestRes = res;
+
+			if (rtoSlider) rtoSlider.value = String(Math.min(90, Math.round(res.rtoRate)));
+
+			const setText = (id, text) => {
+				const el = document.getElementById(id);
+				if (el) el.textContent = text;
+			};
+
+			setText(
+				'deliveryRateBadge',
+				currentLang === 'hi'
+					? `${Math.round(res.d * 100)}% डिलीवर होंगे`
+					: `${Math.round(res.d * 100)}% delivered`
+			);
+
+			// Max Break-Even RTO badge & plain hint
+			const maxRtoBadge = document.getElementById('maxRtoBadge');
+			const maxRtoHint = document.getElementById('maxRtoHint');
+			const rtoSafe = res.rtoRate <= res.maxRtoPct + 0.05 && res.maxRtoPct > 0;
+			if (maxRtoBadge) {
+				if (res.maxRtoPct <= 0) {
+					maxRtoBadge.textContent = currentLang === 'hi' ? 'Max RTO: 0% (घाटा)' : 'Max RTO: 0% (Loss)';
+					maxRtoBadge.className = 'rounded bg-rose-600/15 px-2 py-0.5 font-semibold text-rose-700 dark:text-rose-300';
+				} else if (rtoSafe) {
+					maxRtoBadge.textContent = `Max RTO: ${res.maxRtoPct.toFixed(1)}%`;
+					maxRtoBadge.className = 'rounded bg-emerald-700/10 px-2 py-0.5 font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300';
+				} else {
+					maxRtoBadge.textContent = `Max RTO: ${res.maxRtoPct.toFixed(1)}%`;
+					maxRtoBadge.className = 'rounded bg-rose-600/15 px-2 py-0.5 font-semibold text-rose-700 dark:text-rose-300';
+				}
+			}
+			if (maxRtoHint) {
+				if (res.maxRtoPct <= 0) {
+					maxRtoHint.textContent =
+						currentLang === 'hi'
+							? 'अभी 0% RTO पर भी नुकसान हो रहा है—प्राइस बढ़ाएँ या लागत/एड खर्च घटाएँ।'
+							: 'This order loses money even at 0% RTO. Raise price or lower costs/ads.';
+				} else if (rtoSafe) {
+					const buf = res.maxRtoPct - res.rtoRate;
+					maxRtoHint.textContent =
+						currentLang === 'hi'
+							? `अगर RTO ${res.maxRtoPct.toFixed(1)}% से ऊपर गया तो घाटा शुरू होगा (अभी ${buf.toFixed(1)}% सुरक्षा बफ़र)।`
+							: `You break even at ${res.maxRtoPct.toFixed(1)}% RTO (${buf.toFixed(1)}% safety buffer remaining).`;
+				} else {
+					const over = res.rtoRate - res.maxRtoPct;
+					maxRtoHint.textContent =
+						currentLang === 'hi'
+							? `आपका RTO सुरक्षित सीमा से ${over.toFixed(1)}% ज़्यादा है—मुनाफ़े के लिए इसे ${res.maxRtoPct.toFixed(1)}% से नीचे लाएँ।`
+							: `Your RTO is ${over.toFixed(1)}% above break-even. Lower it under ${res.maxRtoPct.toFixed(1)}% to profit.`;
+				}
+			}
+			setText(
+				'maxRtoKpi',
+				res.maxRtoPct <= 0
+					? currentLang === 'hi' ? 'सुरक्षित RTO: कोई नहीं' : 'Max safe RTO: None'
+					: currentLang === 'hi' ? `अधिकतम सुरक्षित RTO: ${res.maxRtoPct.toFixed(1)}%` : `Max safe RTO: ${res.maxRtoPct.toFixed(1)}%`
+			);
+
+			// Highlight active GST chip
+			document.querySelectorAll('.gst-chip').forEach((chip) => {
+				const active = parseFloat(chip.dataset.gst || '-1') === num(els.gstRate, -1);
+				chip.classList.toggle('border-emerald-700', active);
+				chip.classList.toggle('bg-emerald-700/10', active);
+				chip.classList.toggle('text-emerald-800', active);
+				chip.classList.toggle('dark:border-emerald-500', active);
+				chip.classList.toggle('dark:text-emerald-300', active);
+			});
+
+			// KPI cards
+			const profitCard = document.getElementById('profitCard');
+			const statusBadge = document.getElementById('statusBadge');
+			const roasStatusBadge = document.getElementById('roasStatusBadge');
+			const netProfitEl = document.getElementById('netProfitPerOrder');
+			const batchNetEl = document.getElementById('batchNetProfit');
+			const rowNetEl = document.getElementById('rowNetProfit');
+			const isProfit = res.netProfit >= 0;
+
+			if (profitCard) {
+				profitCard.className = isProfit
+					? 'rounded-xl border border-emerald-700/25 bg-emerald-700/[0.06] p-5 transition-colors dark:border-emerald-500/30 dark:bg-emerald-500/10'
+					: 'rounded-xl border border-rose-600/30 bg-rose-600/[0.06] p-5 transition-colors dark:border-rose-500/30 dark:bg-rose-500/10';
+			}
+			if (statusBadge) {
+				statusBadge.textContent = isProfit
+					? currentLang === 'hi' ? 'मुनाफ़ा' : 'PROFIT'
+					: currentLang === 'hi' ? 'नुकसान' : 'LOSS';
+				statusBadge.className = isProfit
+					? 'rounded bg-emerald-700 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white'
+					: 'rounded bg-rose-600 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white';
+			}
+			if (netProfitEl) {
+				netProfitEl.textContent = inr(res.profitPerPlaced);
+				netProfitEl.className = isProfit
+					? 'mt-2 text-3xl font-bold tracking-tight tabular-nums text-emerald-800 dark:text-emerald-300'
+					: 'mt-2 text-3xl font-bold tracking-tight tabular-nums text-rose-700 dark:text-rose-300';
+			}
+
+			if (roasStatusBadge) {
+				if (!res.breakEvenRoas) {
+					roasStatusBadge.textContent = currentLang === 'hi' ? 'लागत घटाएँ' : 'CHECK COST';
+					roasStatusBadge.className = 'rounded bg-rose-600/15 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300';
+				} else if (!res.actualRoas) {
+					roasStatusBadge.textContent = currentLang === 'hi' ? 'बिना एड' : 'NO ADS';
+					roasStatusBadge.className = 'rounded bg-emerald-700/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300';
+				} else {
+					const diff = res.actualRoas - res.breakEvenRoas;
+					if (diff >= 0.01) {
+						roasStatusBadge.textContent = `+${diff.toFixed(2)}x`;
+						roasStatusBadge.className = 'rounded bg-emerald-700/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300';
+					} else if (diff <= -0.01) {
+						roasStatusBadge.textContent = `${diff.toFixed(2)}x`;
+						roasStatusBadge.className = 'rounded bg-rose-600/15 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300';
+					} else {
+						roasStatusBadge.textContent = '0.00x';
+						roasStatusBadge.className = 'rounded bg-stone-200 px-2 py-0.5 text-[10px] font-semibold text-stone-700 dark:bg-stone-800 dark:text-stone-200';
+					}
+				}
+			}
+
+			setText(
+				'netProfitDelivered',
+				currentLang === 'hi'
+					? `${inr(res.profitPerDelivered)} प्रति डिलीवर ऑर्डर`
+					: `${inr(res.profitPerDelivered)} per delivered order`
+			);
+			setText('breakEvenRoas', res.breakEvenRoas ? `${res.breakEvenRoas.toFixed(2)}x` : '—');
+			setText(
+				'breakEvenCpa',
+				`Break-Even CPA: ${res.breakEvenCpa > 0 ? inr(res.breakEvenCpa) : '₹0'} · Your ROAS: ${
+					res.actualRoas ? res.actualRoas.toFixed(2) + 'x' : '—'
+				}`
+			);
+			setText('netMarginPct', `${res.marginPct.toFixed(1)}%`);
+			setText('batchOrdersLabel', String(res.orderCount));
+
+			if (batchNetEl) {
+				batchNetEl.textContent = inr(res.netProfit);
+				batchNetEl.className = isProfit
+					? 'mt-1 text-2xl font-bold tracking-tight tabular-nums text-emerald-700 dark:text-emerald-400'
+					: 'mt-1 text-2xl font-bold tracking-tight tabular-nums text-rose-600 dark:text-rose-400';
+			}
+
+			const deliveredRounded = Math.round(res.deliveredOrders);
+			const rtoRounded = res.orderCount - deliveredRounded;
+			setText('batchSplitLabel', `${deliveredRounded} Delivered · ${rtoRounded} RTO`);
+			setText(
+				'effectiveAdLabel',
+				currentLang === 'hi'
+					? `असली एड लागत / डिलीवर: ${inr(res.effectiveAdPerDelivered)}`
+					: `Effective Ad Cost / Delivered: ${inr(res.effectiveAdPerDelivered)}`
+			);
+
+			// Breakdown rows
+			setText(
+				'allocationCaption',
+				isProfit ? 'Revenue Allocation' : 'Cost Breakdown (Costs Exceed Revenue)'
+			);
+			setText(
+				'realizedRevenueTotal',
+				isProfit ? inr(res.totalRevenue) : `${inr(res.totalCosts)} vs ${inr(res.totalRevenue)}`
+			);
+			setText('rowRevenue', inr(res.totalRevenue));
+			setText('rowGst', `-${inr(res.totalGst)}`);
+			setText('rowCogs', `-${inr(res.totalCogs)}`);
+			setText('rowDamaged', `-${inr(res.totalDamagedLoss)}`);
+			const dmgWrap = document.getElementById('rowDamagedWrap');
+			if (dmgWrap) {
+				dmgWrap.classList.toggle('opacity-50', res.totalDamagedLoss < 0.5);
+			}
+			setText('rowForwardShip', `-${inr(res.totalForwardShip)}`);
+			setText('rowRtoShip', `-${inr(res.totalRtoShip)}`);
+			setText('rowPackaging', `-${inr(res.totalPackaging)}`);
+			setText('rowCodFee', `-${inr(res.totalCodFee)}`);
+			setText('rowAdSpend', `-${inr(res.totalAdSpend)}`);
+
+			if (rowNetEl) {
+				rowNetEl.textContent = inr(res.netProfit);
+				rowNetEl.className = isProfit
+					? 'tabular-nums text-emerald-700 dark:text-emerald-400'
+					: 'tabular-nums text-rose-600 dark:text-rose-400';
+			}
+
+			// Normalized stacked bar
+			const base = Math.max(res.totalRevenue, res.totalCosts, 1);
+			const cogsPlusDmg = res.totalCogs + res.totalDamagedLoss;
+			const shipTotal = res.totalForwardShip + res.totalRtoShip + res.totalPackaging;
+			const gstFeeTotal = res.totalGst + res.totalCodFee;
+			const setBar = (id, value, label) => {
+				const el = document.getElementById(id);
+				if (!el) return;
+				const share = Math.max(0, (value / base) * 100);
+				el.style.width = `${share.toFixed(1)}%`;
+				el.title = `${label}: ${inr(value)} (${share.toFixed(1)}%)`;
+			};
+			setBar('barCogs', cogsPlusDmg, 'COGS + Damaged RTO');
+			setBar('barShipping', shipTotal, 'Shipping + RTO + Packaging');
+			setBar('barGstFee', gstFeeTotal, 'GST + Fees');
+			setBar('barAds', res.totalAdSpend, 'Ad Spend');
+			setBar('barProfit', isProfit ? res.netProfit : 0, 'Net Profit');
+
+			const legendProfit = document.getElementById('legendProfitLoss');
+			if (legendProfit) {
+				legendProfit.innerHTML = isProfit
+					? '<span class="h-2 w-2 rounded-full bg-emerald-600"></span>Profit'
+					: `<span class="h-2 w-2 rounded-full bg-rose-600"></span>Loss ${inr(Math.abs(res.netProfit))}`;
+			}
+
+			// RTO sensitivity table
+			const tbody = document.getElementById('rtoSensitivityBody');
+			const steps = Array.from(new Set([10, 20, 25, 30, 40, Math.round(res.rtoRate)])).sort((a, b) => a - b);
+			latestSensitivity = steps.map((rVal) => {
+				const sim = compute(rVal);
+				return {
+					rVal,
+					profitPerPlaced: sim.profitPerPlaced,
+					netProfit: sim.netProfit,
+					breakEvenRoas: sim.breakEvenRoas,
+				};
+			});
+			if (tbody) {
+				tbody.innerHTML = latestSensitivity
+					.map((row) => {
+						const isCurrent = Math.round(res.rtoRate) === row.rVal;
+						const cls = row.netProfit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+						return `
+							<tr class="${isCurrent ? 'bg-stone-100/90 font-semibold dark:bg-stone-800/70' : ''}">
+								<td class="py-2 pr-3">${row.rVal}% ${isCurrent ? '<span class="ml-1 text-[10px] font-medium text-stone-500 dark:text-stone-400">(current)</span>' : ''}</td>
+								<td class="py-2 pr-3 ${cls}">${inr(row.profitPerPlaced)}</td>
+								<td class="py-2 pr-3 ${cls}">${inr(row.netProfit)}</td>
+								<td class="py-2">${row.breakEvenRoas ? row.breakEvenRoas.toFixed(2) + 'x' : '—'}</td>
+							</tr>
+						`;
+					})
+					.join('');
+			}
+
+			// Prepaid vs COD Shift Simulator
+			const ppShare = Math.min(100, Math.max(0, state.prepaidShare)) / 100;
+			const ppDiscount = Math.max(0, state.prepaidDiscount);
+			const ppRto = Math.min(90, Math.max(0, state.prepaidRto));
+			const ppOrders = Math.round(res.orderCount * ppShare);
+			const codOrders = res.orderCount - ppOrders;
+			const codPart = computeUnit({
+				sellingPrice: Math.max(0, state.sellingPrice),
+				productCost: Math.max(0, state.productCost),
+				rtoRate: res.rtoRate,
+				damagedRtoRate: res.damagedRtoRate,
+				forwardShipping: Math.max(0, state.forwardShipping),
+				rtoShipping: Math.max(0, state.rtoShipping),
+				packagingCost: Math.max(0, state.packagingCost),
+				gstRate: Math.max(0, state.gstRate),
+				gstInclusive: state.gstInclusive,
+				adCost: Math.max(0, state.adCost),
+				codFeeRate: Math.max(0, state.codFeeRate),
+				orderCount: codOrders,
+			});
+			const ppPart = computeUnit({
+				sellingPrice: Math.max(0, state.sellingPrice - ppDiscount),
+				productCost: Math.max(0, state.productCost),
+				rtoRate: ppRto,
+				damagedRtoRate: res.damagedRtoRate,
+				forwardShipping: Math.max(0, state.forwardShipping),
+				rtoShipping: Math.max(0, state.rtoShipping),
+				packagingCost: Math.max(0, state.packagingCost),
+				gstRate: Math.max(0, state.gstRate),
+				gstInclusive: state.gstInclusive,
+				adCost: Math.max(0, state.adCost),
+				codFeeRate: Math.max(0, state.codFeeRate),
+				orderCount: ppOrders,
+			});
+
+			const blendedProfit = (codOrders > 0 ? codPart.netProfit : 0) + (ppOrders > 0 ? ppPart.netProfit : 0);
+			const extraProfit = blendedProfit - res.netProfit;
+			const rtoSaved = Math.max(
+				0,
+				res.rtoOrders - ((codOrders > 0 ? codPart.rtoOrders : 0) + (ppOrders > 0 ? ppPart.rtoOrders : 0))
+			);
+			latestPrepaid = { ppOrders, codOrders, ppDiscount, ppRto, blendedProfit, extraProfit, rtoSaved };
+
+			setText('prepaidBlendedProfit', inr(blendedProfit));
+			const extraEl = document.getElementById('prepaidExtraProfit');
+			if (extraEl) {
+				extraEl.textContent = `${extraProfit >= 0 ? '+' : ''}${inr(extraProfit)}`;
+				extraEl.className =
+					extraProfit >= 0
+						? 'mt-0.5 text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-400'
+						: 'mt-0.5 text-lg font-bold tabular-nums text-rose-600 dark:text-rose-400';
+			}
+			setText('prepaidRtoSaved', String(Math.round(rtoSaved)));
+			const ppBadge = document.getElementById('prepaidVerdictBadge');
+			if (ppBadge) {
+				ppBadge.textContent = `${extraProfit >= 0 ? '+' : ''}${inr(extraProfit)}`;
+				ppBadge.className =
+					extraProfit >= 0
+						? 'rounded bg-emerald-700/10 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
+						: 'rounded bg-rose-600/15 px-2 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-300';
+			}
+
+			latestSummary = [
+				`COD & RTO Profit Summary (${res.orderCount} Orders, ${res.rtoRate}% RTO, ${res.damagedRtoRate}% Damaged)`,
+				`- Selling Price: ${inr(res.effectivePriceCollected)}`,
+				`- Net Profit / Order: ${inr(res.profitPerPlaced)} (${inr(res.profitPerDelivered)} delivered)`,
+				`- Batch Profit: ${inr(res.netProfit)} (${res.marginPct.toFixed(1)}% margin)`,
+				`- Max Safe RTO: ${res.maxRtoPct.toFixed(1)}%`,
+				`- Break-Even ROAS: ${res.breakEvenRoas ? res.breakEvenRoas.toFixed(2) + 'x' : 'Unprofitable'} (CPA: ${res.breakEvenCpa > 0 ? inr(res.breakEvenCpa) : '₹0'})`,
+				`- Prepaid Shift (${Math.round(ppShare * 100)}% @ ₹${ppDiscount} off, ${ppRto}% RTO): ${extraProfit >= 0 ? '+' : ''}${inr(extraProfit)} (${Math.round(rtoSaved)} RTOs saved)`,
+			].join('\n');
+		};
+
+		const flashButton = (btn, text) => {
+			if (!btn) return;
+			const prev = btn.dataset.origLabel || btn.textContent;
+			btn.dataset.origLabel = prev;
+			btn.textContent = text;
+			setTimeout(() => {
+				btn.textContent = prev;
+			}, 1600);
+		};
+
+		// Bind inputs
+		ids.forEach((id) => {
+			els[id]?.addEventListener('input', render);
+		});
+		rtoSlider?.addEventListener('input', () => {
+			if (els.rtoRate) els.rtoRate.value = rtoSlider.value;
+			render();
+		});
+		gstInclusiveEl?.addEventListener('change', render);
+
+		document.querySelectorAll('.gst-chip').forEach((chip) => {
+			chip.addEventListener('click', () => {
+				if (els.gstRate) els.gstRate.value = chip.dataset.gst || '18';
+				render();
+			});
+		});
+
+		document.querySelectorAll('.ship-chip').forEach((chip) => {
+			chip.addEventListener('click', () => {
+				const parts = (chip.dataset.ship || '').split(',');
+				if (parts.length === 2) {
+					if (els.forwardShipping) els.forwardShipping.value = parts[0];
+					if (els.rtoShipping) els.rtoShipping.value = parts[1];
+					render();
+				}
+			});
+		});
+
+		document.querySelectorAll('.fee-chip').forEach((chip) => {
+			chip.addEventListener('click', () => {
+				if (els.codFeeRate) els.codFeeRate.value = chip.dataset.fee || '0';
+				render();
+			});
+		});
+
+		const applyPreset = (key) => {
+			const p = presets[key];
+			if (!p) return;
+			applyState(p);
+			render();
+		};
+
+		document.querySelectorAll('.preset-btn').forEach((btn) => {
+			btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+		});
+
+		document.getElementById('reset-btn')?.addEventListener('click', () => {
+			try {
+				localStorage.removeItem(STORAGE_KEY);
+			} catch {}
+			if (window.location.search) {
+				window.history.replaceState({}, '', window.location.pathname);
+			}
+			applyPreset('shopify');
+			if (els.rtoRate) els.rtoRate.value = '25';
+			if (els.damagedRtoRate) els.damagedRtoRate.value = '0';
+			render();
+		});
+
+		const copyBtn = document.getElementById('copy-summary-btn');
+		copyBtn?.addEventListener('click', async () => {
+			try {
+				await navigator.clipboard.writeText(latestSummary);
+				flashButton(copyBtn, 'Copied');
+			} catch {}
+		});
+
+		const shareBtn = document.getElementById('share-link-btn');
+		shareBtn?.addEventListener('click', async () => {
+			const s = getState();
+			const qs = new URLSearchParams();
+			ids.forEach((id) => qs.set(paramMap[id], String(s[id])));
+			qs.set('inc', s.gstInclusive ? '1' : '0');
+			const url = `${window.location.origin}${window.location.pathname}?${qs.toString()}`;
+			try {
+				await navigator.clipboard.writeText(url);
+				window.history.replaceState({}, '', `?${qs.toString()}`);
+				flashButton(shareBtn, 'Copied Link');
+			} catch {
+				window.history.replaceState({}, '', `?${qs.toString()}`);
+				flashButton(shareBtn, 'URL Ready');
+			}
+		});
+
+		const csvBtn = document.getElementById('export-csv-btn');
+		csvBtn?.addEventListener('click', () => {
+			if (!latestRes) return;
+			const r = latestRes;
+			const rows = [
+				['Metric', 'Value'],
+				['Total Orders', r.orderCount],
+				['RTO Rate (%)', r.rtoRate],
+				['Max Safe Break-Even RTO (%)', r.maxRtoPct.toFixed(1)],
+				['Damaged on Return (%)', r.damagedRtoRate],
+				['Selling Price Collected (INR)', Math.round(r.effectivePriceCollected)],
+				['Delivered Revenue (INR)', Math.round(r.totalRevenue)],
+				['GST Payable (INR)', -Math.round(r.totalGst)],
+				['Product Cost Delivered (INR)', -Math.round(r.totalCogs)],
+				['Damaged RTO Loss (INR)', -Math.round(r.totalDamagedLoss)],
+				['Forward Shipping (INR)', -Math.round(r.totalForwardShip)],
+				['RTO Reverse Shipping (INR)', -Math.round(r.totalRtoShip)],
+				['Packaging (INR)', -Math.round(r.totalPackaging)],
+				['COD / PG Fee (INR)', -Math.round(r.totalCodFee)],
+				['Ad Spend (INR)', -Math.round(r.totalAdSpend)],
+				['Net Profit / Loss (INR)', Math.round(r.netProfit)],
+				['Profit / Order Placed (INR)', Math.round(r.profitPerPlaced)],
+				['Profit / Order Delivered (INR)', Math.round(r.profitPerDelivered)],
+				['Net Margin (%)', r.marginPct.toFixed(1)],
+				['Break-Even ROAS', r.breakEvenRoas ? r.breakEvenRoas.toFixed(2) + 'x' : 'Unprofitable'],
+				[],
+				['RTO %', 'Profit / Order (INR)', 'Batch Profit (INR)', 'Break-Even ROAS'],
+				...latestSensitivity.map((row) => [
+					row.rVal,
+					Math.round(row.profitPerPlaced),
+					Math.round(row.netProfit),
+					row.breakEvenRoas ? row.breakEvenRoas.toFixed(2) + 'x' : 'Unprofitable',
+				]),
+			];
+			if (latestPrepaid) {
+				rows.push(
+					[],
+					['Prepaid Shift Simulation', 'Value'],
+					['Prepaid Orders', latestPrepaid.ppOrders],
+					['COD Orders', latestPrepaid.codOrders],
+					['Prepaid Discount (INR)', latestPrepaid.ppDiscount],
+					['Prepaid RTO (%)', latestPrepaid.ppRto],
+					['Blended Batch Profit (INR)', Math.round(latestPrepaid.blendedProfit)],
+					['Difference vs 100% COD (INR)', Math.round(latestPrepaid.extraProfit)],
+					['RTO Orders Saved', Math.round(latestPrepaid.rtoSaved)]
+				);
+			}
+			const csv = rows.map((line) => line.map((c) => `"${String(c ?? '').replaceAll('"', '""')}"`).join(',')).join('\n');
+			const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+			const a = document.createElement('a');
+			a.href = URL.createObjectURL(blob);
+			a.download = 'cod-rto-profit-report.csv';
+			a.click();
+			URL.revokeObjectURL(a.href);
+			flashButton(csvBtn, 'Saved');
+		});
+
+		document.getElementById('print-btn')?.addEventListener('click', () => {
+			window.print();
+		});
+
+		// === Multi-Product Comparison (localStorage) ===
+		const skuNameInput = document.getElementById('skuNameInput');
+		const compareBody = document.getElementById('compareSkusBody');
+		const compareEmptyHint = document.getElementById('compareEmptyHint');
+
+		const loadSkus = () => {
+			try {
+				const raw = localStorage.getItem(SKU_STORAGE_KEY);
+				const arr = raw ? JSON.parse(raw) : [];
+				return Array.isArray(arr) ? arr : [];
+			} catch {
+				return [];
+			}
+		};
+
+		const saveSkus = (arr) => {
+			try {
+				localStorage.setItem(SKU_STORAGE_KEY, JSON.stringify(arr.slice(0, 20)));
+			} catch {}
+		};
+
+		const escHtml = (str) =>
+			String(str ?? '').replace(/[&<>"']/g, (ch) => ({
+				'&': '&amp;',
+				'<': '&lt;',
+				'>': '&gt;',
+				'"': '&quot;',
+				"'": '&#39;',
+			}[ch]));
+
+		const skuToCalc = (item) =>
+			computeUnit({
+				sellingPrice: Math.max(0, Number(item.state?.sellingPrice || 0)),
+				productCost: Math.max(0, Number(item.state?.productCost || 0)),
+				rtoRate: Math.min(90, Math.max(0, Number(item.state?.rtoRate || 0))),
+				damagedRtoRate: Math.min(100, Math.max(0, Number(item.state?.damagedRtoRate || 0))),
+				forwardShipping: Math.max(0, Number(item.state?.forwardShipping || 0)),
+				rtoShipping: Math.max(0, Number(item.state?.rtoShipping || 0)),
+				packagingCost: Math.max(0, Number(item.state?.packagingCost || 0)),
+				gstRate: Math.max(0, Number(item.state?.gstRate || 0)),
+				gstInclusive: Boolean(item.state?.gstInclusive),
+				adCost: Math.max(0, Number(item.state?.adCost || 0)),
+				codFeeRate: Math.max(0, Number(item.state?.codFeeRate || 0)),
+				orderCount: Math.max(1, Math.round(Number(item.state?.orderCount || 100))),
+			});
+
+		const renderSkus = () => {
+			const skus = loadSkus();
+			if (compareEmptyHint) compareEmptyHint.classList.toggle('hidden', skus.length > 0);
+			if (!compareBody) return;
+			if (skus.length === 0) {
+				compareBody.innerHTML = '';
+				return;
+			}
+			const computed = skus.map((item, idx) => ({ item, idx, calc: skuToCalc(item) }));
+			const bestProfit = Math.max(...computed.map((x) => x.calc.netProfit));
+			compareBody.innerHTML = computed
+				.map(({ item, idx, calc }) => {
+					const isBest = skus.length > 1 && calc.netProfit === bestProfit && bestProfit > 0;
+					const cls = calc.netProfit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+					return `
+						<tr class="${isBest ? 'bg-emerald-700/[0.06] dark:bg-emerald-500/10' : ''}">
+							<td class="py-2.5 pr-3 font-medium text-stone-900 dark:text-white">
+								${escHtml(item.name)}
+								${isBest ? '<span class="ml-1.5 rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] font-semibold text-white">BEST</span>' : ''}
+							</td>
+							<td class="py-2.5 pr-3">${inr(calc.effectivePriceCollected)}</td>
+							<td class="py-2.5 pr-3">${Math.round(calc.rtoRate)}%</td>
+							<td class="py-2.5 pr-3">${Math.round(calc.damagedRtoRate)}%</td>
+							<td class="py-2.5 pr-3 font-semibold ${cls}">${inr(calc.profitPerPlaced)}</td>
+							<td class="py-2.5 pr-3 font-semibold ${cls}">${inr(calc.netProfit)}</td>
+							<td class="py-2.5 pr-3">${calc.maxRtoPct.toFixed(1)}%</td>
+							<td class="py-2.5 pr-3">${calc.breakEvenRoas ? calc.breakEvenRoas.toFixed(2) + 'x' : '—'}</td>
+							<td class="no-print py-2.5 text-right whitespace-nowrap">
+								<button type="button" data-load-sku="${idx}" class="mr-1 rounded border border-stone-300 px-2 py-0.5 text-[11px] font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800">Load</button>
+								<button type="button" data-del-sku="${idx}" class="rounded border border-stone-300 px-2 py-0.5 text-[11px] font-medium text-rose-600 hover:bg-rose-50 dark:border-stone-700 dark:text-rose-400 dark:hover:bg-stone-800">Remove</button>
+							</td>
+						</tr>
+					`;
+				})
+				.join('');
+
+			compareBody.querySelectorAll('[data-load-sku]').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					const i = Number(btn.getAttribute('data-load-sku'));
+					const target = loadSkus()[i];
+					if (target?.state) {
+						applyState(target.state);
+						render();
+						document.getElementById('calculator')?.scrollIntoView({ behavior: 'smooth' });
+					}
+				});
+			});
+			compareBody.querySelectorAll('[data-del-sku]').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					const i = Number(btn.getAttribute('data-del-sku'));
+					saveSkus(loadSkus().filter((_, idx) => idx !== i));
+					renderSkus();
+				});
+			});
+		};
+
+		document.getElementById('save-sku-btn')?.addEventListener('click', () => {
+			const state = getState();
+			const rawName = (skuNameInput?.value || '').trim();
+			const name = rawName || `Product ${loadSkus().length + 1} (₹${Math.round(state.sellingPrice)})`;
+			const list = loadSkus();
+			list.push({ name, state, savedAt: Date.now() });
+			saveSkus(list);
+			if (skuNameInput) skuNameInput.value = '';
+			renderSkus();
+			flashButton(document.getElementById('save-sku-btn'), 'Saved');
+		});
+
+		document.getElementById('clear-skus-btn')?.addEventListener('click', () => {
+			saveSkus([]);
+			renderSkus();
+		});
+
+		document.getElementById('export-compare-csv-btn')?.addEventListener('click', () => {
+			const skus = loadSkus();
+			if (skus.length === 0) return;
+			const rows = [
+				['Product', 'Selling Price (INR)', 'COGS (INR)', 'RTO %', 'Damaged %', 'Profit / Order (INR)', 'Batch Orders', 'Batch Profit (INR)', 'Max Safe RTO %', 'Break-Even ROAS'],
+				...skus.map((item) => {
+					const calc = skuToCalc(item);
+					return [
+						item.name,
+						Math.round(calc.effectivePriceCollected),
+						Math.round(Number(item.state?.productCost || 0)),
+						Math.round(calc.rtoRate),
+						Math.round(calc.damagedRtoRate),
+						Math.round(calc.profitPerPlaced),
+						calc.orderCount,
+						Math.round(calc.netProfit),
+						calc.maxRtoPct.toFixed(1),
+						calc.breakEvenRoas ? calc.breakEvenRoas.toFixed(2) + 'x' : 'Unprofitable',
+					];
+				}),
+			];
+			const csv = rows.map((line) => line.map((c) => `"${String(c ?? '').replaceAll('"', '""')}"`).join(',')).join('\n');
+			const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+			const a = document.createElement('a');
+			a.href = URL.createObjectURL(blob);
+			a.download = 'sku-profit-comparison.csv';
+			a.click();
+			URL.revokeObjectURL(a.href);
+		});
+
+		// === Language Toggle (English / Hindi) ===
+		const i18nDict = {
+			en: {
+				hero_title_a: 'Indian COD & RTO',
+				hero_title_b: 'Profit Calculator',
+				hero_sub: 'Know your real take-home profit after COD returns, courier charges, damaged stock, GST, and ads. Built for Shopify, Meesho, and D2C sellers in India.',
+				step1_title: 'Enter price & costs',
+				step1_sub: 'Or pick a preset below to start fast.',
+				step2_title: 'Check your RTO limit',
+				step2_sub: 'Slide RTO % and damaged stock rate.',
+				step3_title: 'Compare or share',
+				step3_sub: 'Save multiple products or export CSV.',
+				presets_label: 'Examples:',
+				inputs_heading: 'Order & Cost Details',
+				inr_note: 'Amounts in ₹',
+				lbl_selling_price: 'Selling Price (₹)',
+				lbl_cogs: 'Product Cost (₹)',
+				lbl_rto: 'RTO Return Rate (%)',
+				lbl_damaged_rto: 'Damaged on Return (%)',
+				hint_damaged_rto: 'Share of RTO items too damaged to resell',
+				lbl_fwd_ship: 'Forward Ship (₹)',
+				lbl_rto_ship: 'RTO Reverse (₹)',
+				lbl_packaging: 'Packaging (₹)',
+				quick_helper_title: 'Need help estimating courier or plan fees?',
+				quick_ship_lbl: 'Typical courier rate by weight & zone (fills Forward & RTO)',
+				plan_fee_lbl: 'Platform / Shopify India fee (sets COD/PG Fee %)',
+				lbl_gst: 'GST Rate (%)',
+				lbl_gst_inc: 'Price includes GST',
+				lbl_ad_cost: 'Ad Cost / Order (₹)',
+				lbl_cod_fee: 'COD / PG Fee (%)',
+				lbl_orders: 'Total Orders',
+				kpi_profit_placed: 'Net Profit / Order Placed',
+				kpi_roas: 'Break-Even ROAS',
+				kpi_margin: 'Net Profit Margin',
+				kpi_batch: 'Batch Profit',
+				pnl_heading: 'Profit & Loss Breakdown',
+				row_rev: 'Delivered Order Revenue',
+				row_gst: 'GST Payable (delivered)',
+				row_cogs: 'Product Cost (delivered)',
+				row_damaged: 'Damaged Return Loss (RTO)',
+				row_fwd: 'Forward Shipping (all orders)',
+				row_rto_ship: 'RTO Reverse Shipping',
+				row_pkg: 'Packaging (all orders)',
+				row_fee: 'COD / Payment Fee (delivered)',
+				row_ads: 'Ad Spend (all orders placed)',
+				row_net: 'Net Profit / Loss',
+				rto_sim_heading: 'What if your RTO rate changes?',
+				rto_sim_sub: 'Side-by-side profit check',
+				pp_heading: 'Prepaid Discount vs COD',
+				pp_sub: 'See if offering a small prepaid discount saves more than it costs.',
+				pp_share_lbl: 'Shifted to Prepaid (%)',
+				pp_disc_lbl: 'Prepaid Discount (₹)',
+				pp_rto_lbl: 'Prepaid RTO (%)',
+				pp_rto_saved: 'RTO Orders Saved',
+				cmp_heading: 'Compare Multiple Products',
+				cmp_sub: 'Save your current numbers to compare products side-by-side. Saved privately on this device.',
+				cmp_save_btn: 'Save Product',
+				cmp_clear_btn: 'Clear',
+				cmp_col_name: 'Product',
+				cmp_empty: 'No products saved yet. Type a name above and click Save Product.',
+				formula_heading: 'How the calculation works',
+				faq_heading: 'Frequently Asked Questions',
+			},
+			hi: {
+				hero_title_a: 'भारतीय COD और RTO',
+				hero_title_b: 'प्रॉफ़िट कैलकुलेटर',
+				hero_sub: 'COD वापसी, कूरियर खर्च, खराब वापस माल, GST और विज्ञापन के बाद अपना असली मुनाफ़ा जानें। Shopify, Meesho और D2C सेलर्स के लिए।',
+				step1_title: 'प्राइस और लागत भरें',
+				step1_sub: 'या तुरंत शुरू करने के लिए कोई उदाहरण चुनें।',
+				step2_title: 'अपनी RTO सीमा देखें',
+				step2_sub: 'RTO % और खराब माल का प्रतिशत सेट करें।',
+				step3_title: 'तुलना या शेयर करें',
+				step3_sub: 'कई प्रोडक्ट सेव करें या CSV डाउनलोड करें।',
+				presets_label: 'उदाहरण:',
+				inputs_heading: 'ऑर्डर और लागत विवरण',
+				inr_note: 'रकम ₹ में',
+				lbl_selling_price: 'सेल प्राइस (₹)',
+				lbl_cogs: 'प्रोडक्ट लागत (₹)',
+				lbl_rto: 'RTO रिटर्न दर (%)',
+				lbl_damaged_rto: 'वापसी में खराब माल (%)',
+				hint_damaged_rto: 'कितना प्रतिशत RTO माल दोबारा बेचने लायक नहीं बचता',
+				lbl_fwd_ship: 'फ़ॉरवर्ड शिपिंग (₹)',
+				lbl_rto_ship: 'RTO रिवर्स (₹)',
+				lbl_packaging: 'पैकेजिंग (₹)',
+				quick_helper_title: 'कूरियर या प्लान फ़ीस का अंदाज़ा चाहिए?',
+				quick_ship_lbl: 'वज़न और ज़ोन से अनुमानित कूरियर रेट (Forward और RTO भर देगा)',
+				plan_fee_lbl: 'प्लेटफ़ॉर्म / Shopify India फ़ीस (COD/PG Fee % सेट करेगा)',
+				lbl_gst: 'GST दर (%)',
+				lbl_gst_inc: 'प्राइस में GST शामिल है',
+				lbl_ad_cost: 'एड खर्च / ऑर्डर (₹)',
+				lbl_cod_fee: 'COD / PG फ़ीस (%)',
+				lbl_orders: 'कुल ऑर्डर',
+				kpi_profit_placed: 'नेट प्रॉफ़िट / ऑर्डर',
+				kpi_roas: 'Break-Even ROAS',
+				kpi_margin: 'नेट प्रॉफ़िट मार्जिन',
+				kpi_batch: 'कुल बैच मुनाफ़ा',
+				pnl_heading: 'लाभ-हानि (P&L) ब्यौरा',
+				row_rev: 'डिलीवर ऑर्डर से कमाई',
+				row_gst: 'GST (डिलीवर ऑर्डर पर)',
+				row_cogs: 'प्रोडक्ट लागत (डिलीवर)',
+				row_damaged: 'खराब RTO माल का नुकसान',
+				row_fwd: 'फ़ॉरवर्ड शिपिंग (सभी ऑर्डर)',
+				row_rto_ship: 'RTO रिवर्स शिपिंग',
+				row_pkg: 'पैकेजिंग (सभी ऑर्डर)',
+				row_fee: 'COD / पेमेंट फ़ीस (डिलीवर)',
+				row_ads: 'विज्ञापन खर्च (सभी ऑर्डर)',
+				row_net: 'नेट प्रॉफ़िट / लॉस',
+				rto_sim_heading: 'अगर RTO दर बदले तो क्या होगा?',
+				rto_sim_sub: 'सीधी तुलना',
+				pp_heading: 'प्रीपेड डिस्काउंट बनाम COD',
+				pp_sub: 'देखें कि छोटा प्रीपेड डिस्काउंट देने से RTO का नुकसान घटता है या नहीं।',
+				pp_share_lbl: 'प्रीपेड में बदले (%)',
+				pp_disc_lbl: 'प्रीपेड डिस्काउंट (₹)',
+				pp_rto_lbl: 'प्रीपेड RTO (%)',
+				pp_rto_saved: 'बचे हुए RTO ऑर्डर',
+				cmp_heading: 'कई प्रोडक्ट्स की तुलना करें',
+				cmp_sub: 'मौजूदा हिसाब सेव करें और अलग-अलग प्रोडक्ट्स की सीधी तुलना करें (आपके डिवाइस पर सेव)।',
+				cmp_save_btn: 'प्रोडक्ट सेव करें',
+				cmp_clear_btn: 'साफ़ करें',
+				cmp_col_name: 'प्रोडक्ट',
+				cmp_empty: 'अभी कोई प्रोडक्ट सेव नहीं है। ऊपर नाम लिखकर "प्रोडक्ट सेव करें" दबाएँ।',
+				formula_heading: 'यह हिसाब कैसे काम करता है',
+				faq_heading: 'अक्सर पूछे जाने वाले सवाल',
+			},
+		};
+
+		const applyLang = (lang) => {
+			currentLang = lang === 'hi' ? 'hi' : 'en';
+			const dict = i18nDict[currentLang];
+			Object.entries(dict).forEach(([k, v]) => {
+				document.querySelectorAll(`[data-i18n="${k}"]`).forEach((el) => {
+					el.textContent = v;
+				});
+			});
+			if (skuNameInput) {
+				skuNameInput.placeholder =
+					currentLang === 'hi'
+						? 'प्रोडक्ट का नाम (जैसे फ़ोन स्टैंड)'
+						: 'Product name (e.g. Phone Stand)';
+			}
+			render();
+		};
+
+		window.addEventListener('codcalc:langchange', (e) => applyLang(e.detail));
+
+		loadInitialState();
+		applyLang(currentLang);
+		renderSkus();
+	})();
+</script>

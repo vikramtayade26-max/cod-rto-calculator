@@ -1,0 +1,178 @@
+---
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description?: string;
+	canonicalPath?: string;
+	jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+	title,
+	description = 'Free Indian COD & RTO Net Profit Calculator for Shopify, Meesho & D2C sellers. Calculate net profit, GST, forward & reverse shipping, and break-even ROAS instantly.',
+	canonicalPath = '/',
+	jsonLd,
+} = Astro.props;
+
+const siteUrl = 'https://codprofitcalculator.in';
+const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content={description} />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="robots" content="index, follow" />
+		<link rel="canonical" href={canonicalUrl} />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:locale" content="en_IN" />
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+
+		<title>{title}</title>
+
+		<script is:inline>
+			(() => {
+				try {
+					const stored = localStorage.getItem('theme');
+					const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+					const useDark = stored ? stored === 'dark' : prefersDark;
+					document.documentElement.classList.toggle('dark', useDark);
+				} catch {}
+			})();
+		</script>
+
+		{jsonLd && (
+			<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+		)}
+	</head>
+	<body class="min-h-screen bg-[#fafaf9] text-stone-900 antialiased transition-colors duration-200 dark:bg-stone-950 dark:text-stone-100">
+		<header class="sticky top-0 z-30 border-b border-stone-200/90 bg-[#fafaf9]/95 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95">
+			<div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+				<a href="/" class="flex items-center gap-2.5 text-stone-900 dark:text-stone-50">
+					<span class="flex h-7 w-7 items-center justify-center rounded-md bg-emerald-700 text-xs font-bold text-white dark:bg-emerald-600">
+						₹
+					</span>
+					<span class="text-sm font-semibold tracking-tight sm:text-base">
+						COD Profit Desk
+					</span>
+				</a>
+
+				<nav class="flex items-center gap-2 text-xs font-medium text-stone-600 dark:text-stone-300 sm:gap-5 sm:text-sm">
+					<a href="/#calculator" data-i18n="nav_calc" class="hidden transition hover:text-stone-900 dark:hover:text-white sm:inline">Calculator</a>
+					<a href="/#compare" data-i18n="nav_compare" class="hidden transition hover:text-stone-900 dark:hover:text-white sm:inline">Compare</a>
+					<a href="/#how-it-works" data-i18n="nav_formula" class="hidden transition hover:text-stone-900 dark:hover:text-white sm:inline">Method</a>
+					<a href="/#faq" data-i18n="nav_faq" class="hidden transition hover:text-stone-900 dark:hover:text-white sm:inline">FAQ</a>
+					<button
+						id="lang-toggle"
+						type="button"
+						aria-label="Switch Language"
+						class="rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+					>
+						<span id="lang-label">हिंदी</span>
+					</button>
+					<button
+						id="theme-toggle"
+						type="button"
+						aria-label="Toggle Light or Dark Mode"
+						class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-stone-300 bg-white text-stone-700 transition hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+					>
+						<svg id="icon-sun" class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="12" cy="12" r="4"></circle>
+							<path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path>
+						</svg>
+						<svg id="icon-moon" class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+						</svg>
+					</button>
+				</nav>
+			</div>
+		</header>
+
+		<slot />
+
+		<footer class="mt-16 border-t border-stone-200 bg-white py-8 text-xs text-stone-500 dark:border-stone-800 dark:bg-stone-950 dark:text-stone-400 sm:text-sm">
+			<div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
+				<p data-i18n="footer_tagline">
+					Runs privately in your browser — no account or data upload needed.
+				</p>
+				<div class="flex flex-wrap items-center gap-5 font-medium text-stone-600 dark:text-stone-300">
+					<a href="/" class="hover:text-emerald-700 dark:hover:text-emerald-400">Calculator</a>
+					<a href="/about" class="hover:text-emerald-700 dark:hover:text-emerald-400">About</a>
+					<a href="/privacy" class="hover:text-emerald-700 dark:hover:text-emerald-400">Privacy</a>
+					<a href="/contact" class="hover:text-emerald-700 dark:hover:text-emerald-400">Contact</a>
+				</div>
+			</div>
+		</footer>
+
+		<script is:inline>
+			(() => {
+				const btn = document.getElementById('theme-toggle');
+				btn?.addEventListener('click', () => {
+					const isDark = document.documentElement.classList.toggle('dark');
+					try {
+						localStorage.setItem('theme', isDark ? 'dark' : 'light');
+					} catch {}
+				});
+
+				// Global language toggle event hook
+				const langBtn = document.getElementById('lang-toggle');
+				const langLabel = document.getElementById('lang-label');
+				const getLang = () => {
+					try {
+						return localStorage.getItem('cod_calc_lang') === 'hi' ? 'hi' : 'en';
+					} catch {
+						return 'en';
+					}
+				};
+				const syncLangNav = (lang) => {
+					if (langLabel) langLabel.textContent = lang === 'hi' ? 'English' : 'हिंदी';
+					document.documentElement.lang = lang;
+					const navDict = {
+						en: {
+							nav_calc: 'Calculator',
+							nav_compare: 'Compare',
+							nav_formula: 'Method',
+							nav_faq: 'FAQ',
+							footer_tagline: 'Runs privately in your browser — no account or data upload needed.',
+						},
+						hi: {
+							nav_calc: 'कैलकुलेटर',
+							nav_compare: 'तुलना',
+							nav_formula: 'तरीका',
+							nav_faq: 'सवाल-जवाब',
+							footer_tagline: 'पूरी तरह आपके ब्राउज़र में चलता है — न लॉगिन, न डेटा अपलोड।',
+						},
+					};
+					const d = navDict[lang];
+					Object.entries(d).forEach(([k, v]) => {
+						document.querySelectorAll(`[data-i18n="${k}"]`).forEach((el) => {
+							el.textContent = v;
+						});
+					});
+				};
+				syncLangNav(getLang());
+				langBtn?.addEventListener('click', () => {
+					const next = getLang() === 'hi' ? 'en' : 'hi';
+					try {
+						localStorage.setItem('cod_calc_lang', next);
+					} catch {}
+					syncLangNav(next);
+					window.dispatchEvent(new CustomEvent('codcalc:langchange', { detail: next }));
+				});
+			})();
+		</script>
+	</body>
+</html>
